@@ -9,6 +9,7 @@ import {
     formatExamTime,
     getTimeStatusText
 } from "../../utils/examUtils";
+import ExamOverviewModal from "../../components/ExamOverviewModal";
 import "../ExamsPage.css";
 
 function StudentExamsPage({ defaultCategory = "UPCOMING" }) {
@@ -58,13 +59,18 @@ function StudentExamsPage({ defaultCategory = "UPCOMING" }) {
             setStudentData(user);
             setLoading(true);
 
-            fetch(`http://localhost:8080/api/student/${studentId}/exams?status=ALL`)
+            fetch(`http://localhost:8080/api/student/${studentId}/exams?status=ALL`, {
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(user.token ? { Authorization: `Bearer ${user.token}` } : {})
+                }
+            })
                 .then((res) => {
                     if (!res.ok) throw new Error("Failed to fetch student exams");
                     return res.json();
                 })
                 .then((data) => {
-                    setAllExams(data || []);
+                    setAllExams(Array.isArray(data) ? data : []);
                 })
                 .catch((err) => {
                     console.error("Student exams fetch error:", err);
@@ -298,61 +304,15 @@ function StudentExamsPage({ defaultCategory = "UPCOMING" }) {
                 </main>
             </div>
 
-            {/* EXAM DETAILS MODAL */}
+            {/* EXAM DETAILS OVERVIEW MODAL */}
             {selectedExamDetails && (
-                <div className="modal-overlay" onClick={() => setSelectedExamDetails(null)}>
-                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h2>{selectedExamDetails.title}</h2>
-                            <button className="modal-close-btn" onClick={() => setSelectedExamDetails(null)}>×</button>
-                        </div>
-                        <div className="modal-body">
-                            <div className="details-grid">
-                                <div><strong>Subject:</strong> {selectedExamDetails.subject}</div>
-                                <div><strong>Batch:</strong> {selectedExamDetails.batch}</div>
-                                <div><strong>Semester:</strong> {selectedExamDetails.semester || 1}</div>
-                                <div><strong>Exam Date:</strong> {formatExamDate(selectedExamDetails.examDate)}</div>
-                                <div><strong>Start Time:</strong> {formatExamTime(selectedExamDetails.startTime)}</div>
-                                <div><strong>Duration:</strong> {selectedExamDetails.durationMinutes} Minutes</div>
-                                <div><strong>Total Marks:</strong> {selectedExamDetails.totalMarks}</div>
-                                <div><strong>Professor:</strong> {selectedExamDetails.professorName || "Faculty"}</div>
-                                <div><strong>Questions Count:</strong> {selectedExamDetails.questionCount || (selectedExamDetails.questions ? selectedExamDetails.questions.length : 0)}</div>
-                            </div>
-
-                            {selectedExamDetails.questions && selectedExamDetails.questions.length > 0 && (
-                                <div className="modal-questions-section">
-                                    <h3>Exam Questions Overview ({selectedExamDetails.questions.length} Questions)</h3>
-                                    {selectedExamDetails.questions.map((q, idx) => (
-                                        <div className="modal-question-item" key={idx}>
-                                            <h4>Q{idx + 1}. {q.questionText} ({q.marks} Marks)</h4>
-                                            <p className="q-type">Type: {q.type}</p>
-                                            {q.options && q.options.length > 0 && (
-                                                <ul className="q-options-list">
-                                                    {q.options.map((opt, oIdx) => (
-                                                        <li key={oIdx}>
-                                                            <strong>{opt.label}:</strong> {opt.text}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                        <div className="modal-footer">
-                            {getExamCategory(selectedExamDetails) === "ACTIVE" && (
-                                <button
-                                    className="action-btn-primary btn-start-live"
-                                    onClick={() => handleStartExam(selectedExamDetails.id)}
-                                >
-                                    Start Exam Now →
-                                </button>
-                            )}
-                            <button className="action-btn-secondary" onClick={() => setSelectedExamDetails(null)}>Close</button>
-                        </div>
-                    </div>
-                </div>
+                <ExamOverviewModal
+                    exam={selectedExamDetails}
+                    onClose={() => setSelectedExamDetails(null)}
+                    onStartExam={handleStartExam}
+                    isStudent={true}
+                    isExamActive={getExamCategory(selectedExamDetails) === "ACTIVE"}
+                />
             )}
 
             {/* LIVE EXAM ATTEMPT MODAL */}

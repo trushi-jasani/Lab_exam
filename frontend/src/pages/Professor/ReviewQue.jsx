@@ -1,12 +1,15 @@
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./ReviewQue.css";
 
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
+import { saveDraft } from "../../services/examService";
 
 function ReviewQue() {
     const location = useLocation();
     const navigate = useNavigate();
+    const [saving, setSaving] = useState(false);
 
     const examDetails = location.state?.examDetails || {};
     const generatorSettings = location.state?.generatorSettings || {};
@@ -14,6 +17,70 @@ function ReviewQue() {
 
     const topics = generatorSettings.topics || [];
     const numberOfSets = generatorSettings.numberOfSets || 0;
+
+    const handleSaveExam = async () => {
+        try {
+            const storedUser = localStorage.getItem("user");
+            const user = storedUser ? JSON.parse(storedUser) : {};
+            const professorId = user.id || user.userId || Number(localStorage.getItem("userId"));
+
+            if (!professorId) {
+                alert("Professor ID is missing. Please log in again.");
+                return;
+            }
+
+            setSaving(true);
+
+            const totalExamMarks = Number(examDetails.totalMarks) || 100;
+            const examDateVal = examDetails.examDate || new Date().toISOString().split("T")[0];
+            let timeVal = examDetails.startTime || "10:00:00";
+            if (timeVal.length === 5) {
+                timeVal = `${timeVal}:00`;
+            }
+
+            const examData = {
+                professorId: Number(professorId),
+                title: examDetails.title || `${examDetails.subject || "Lab"} AI Exam - ${examDetails.batch || "E1"}`,
+                subject: examDetails.subject || "General",
+                batch: examDetails.batch || "E1",
+                semester: examDetails.semester ? Number(examDetails.semester) : 1,
+                examDate: examDateVal,
+                startTime: timeVal,
+                durationMinutes: examDetails.duration ? Number(examDetails.duration) : 60,
+                totalMarks: totalExamMarks,
+                creationMode: "AI",
+                questions: generatedQuestions.map((q, idx) => ({
+                    questionText: q.question || q.questionText || `Question ${idx + 1}`,
+                    type: q.questionType || "CODE",
+                    marks: Number(q.marks) || 10,
+                    correctAnswer: q.correctAnswer || "A",
+                    language: q.language || "Java",
+                    options: (q.options || []).map((optText, optIdx) => {
+                        const label = String.fromCharCode(65 + optIdx);
+                        const textVal = typeof optText === "string" ? optText : (optText?.text || "");
+                        const isCorrect = Boolean(
+                            (q.correctAnswer && q.correctAnswer === label) ||
+                            (optText && optText.correct === true)
+                        );
+                        return {
+                            label: label,
+                            text: textVal,
+                            correct: isCorrect
+                        };
+                    })
+                }))
+            };
+
+            await saveDraft(examData);
+            alert("AI Exam saved as draft successfully!");
+            navigate("/professor/upcoming-exams");
+        } catch (error) {
+            console.error("Save AI Exam error:", error);
+            alert(error.message || "Failed to save exam");
+        } finally {
+            setSaving(false);
+        }
+    };
 
     return (
         <div className="review-page">
@@ -194,8 +261,12 @@ function ReviewQue() {
                                 ← Modify Configuration
                             </button>
 
-                            <button className="primary-button">
-                                Save Exam
+                            <button
+                                className="primary-button"
+                                onClick={handleSaveExam}
+                                disabled={saving}
+                            >
+                                {saving ? "Saving Exam..." : "Save Exam"}
                             </button>
                         </div>
 

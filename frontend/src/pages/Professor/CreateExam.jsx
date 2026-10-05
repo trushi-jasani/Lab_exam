@@ -8,6 +8,7 @@ import Navbar from "../../components/Navbar";
 function CreateExam() {
 
     const navigate = useNavigate();
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const [formData, setFormData] = useState({
         subject: "",
@@ -30,28 +31,64 @@ function CreateExam() {
         }));
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
+        // 1. Prevent default browser page reload
+        if (e && e.preventDefault) {
+            e.preventDefault();
+        }
 
-        e.preventDefault();
+        // 2. Prevent double clicks
+        if (isSubmitting) return;
 
-        console.log("Exam Details:", formData);
-
-        if (!formData.creationMode) {
-            alert("Please select how you want to create the exam.");
+        // 3. Validate required inputs
+        if (!formData.subject || !formData.subject.trim()) {
+            alert("⚠️ Please enter or select a Subject.");
             return;
         }
 
-        if (formData.creationMode === "AI") {
+        if (!formData.batch || !formData.batch.trim()) {
+            alert("⚠️ Please enter or select a Batch.");
+            return;
+        }
 
-            navigate("/professor/create-exam/ai", {
-                state: formData
-            });
+        if (!formData.semester) {
+            alert("⚠️ Please select a Semester.");
+            return;
+        }
 
-        } else {
+        if (!formData.duration || Number(formData.duration) <= 0) {
+            alert("⚠️ Please provide a valid exam duration (in minutes).");
+            return;
+        }
 
-            navigate("/professor/create-exam/manual", {
-                state: formData
-            });
+        if (!formData.totalMarks || Number(formData.totalMarks) <= 0) {
+            alert("⚠️ Please provide valid Total Marks.");
+            return;
+        }
+
+        if (!formData.creationMode) {
+            alert("⚠️ Please select how you want to create the exam (AI-Assisted or Manual).");
+            return;
+        }
+
+        // 4. Handle submission gracefully with loading state and error handling
+        setIsSubmitting(true);
+
+        try {
+            if (formData.creationMode === "AI") {
+                navigate("/professor/create-exam/ai", {
+                    state: formData
+                });
+            } else {
+                navigate("/professor/create-exam/manual", {
+                    state: formData
+                });
+            }
+        } catch (error) {
+            console.error("Exam Form Submission Error:", error);
+            alert("❌ Failed to proceed: " + (error?.message || "An unexpected error occurred. Please try again."));
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -422,8 +459,10 @@ function CreateExam() {
                         <button
                             type="submit"
                             className="continue-button"
+                            disabled={isSubmitting}
+                            style={isSubmitting ? { opacity: 0.7, cursor: "not-allowed" } : {}}
                         >
-                            Continue →
+                            {isSubmitting ? "Processing..." : "Continue →"}
                         </button>
 
                     </div>

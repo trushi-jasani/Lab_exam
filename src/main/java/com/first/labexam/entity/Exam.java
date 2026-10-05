@@ -17,6 +17,7 @@ public class Exam {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String title;
 
     private String subject;
@@ -29,11 +30,18 @@ public class Exam {
 
     private LocalTime startTime;
 
+    @Column(name = "end_time")
+    private LocalDateTime endTime;
+
+    @Column(name = "duration_minutes", nullable = false)
     private Integer durationMinutes;
 
     private Integer totalMarks;
 
     private String creationMode;
+
+    @Column(name = "is_active")
+    private Boolean isActive = true;
 
     @Enumerated(EnumType.STRING)
     private ExamStatus status;
@@ -44,7 +52,7 @@ public class Exam {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "professor_id")
     private User professor;
 
@@ -58,6 +66,28 @@ public class Exam {
     public Exam() {
     }
 
+    public Exam(Long id, String title, String subject, String batch, Integer semester, LocalDate examDate, LocalTime startTime, LocalDateTime endTime, Integer durationMinutes, Integer totalMarks, String creationMode, Boolean isActive, ExamStatus status, Long createdBy, LocalDateTime createdAt, User professor, List<ExamQuestion> questions) {
+        this.id = id;
+        this.title = title;
+        this.subject = subject;
+        this.batch = batch;
+        this.semester = semester;
+        this.examDate = examDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.durationMinutes = durationMinutes;
+        this.totalMarks = totalMarks;
+        this.creationMode = creationMode;
+        this.isActive = isActive;
+        this.status = status;
+        this.createdBy = createdBy;
+        this.createdAt = createdAt;
+        this.professor = professor;
+        if (questions != null) {
+            this.questions = questions;
+        }
+    }
+
     @PrePersist
     public void prePersist() {
         if (createdAt == null) {
@@ -65,6 +95,9 @@ public class Exam {
         }
         if (createdBy == null && professor != null) {
             createdBy = professor.getId();
+        }
+        if (isActive == null) {
+            isActive = true;
         }
     }
 
@@ -124,6 +157,14 @@ public class Exam {
         this.startTime = startTime;
     }
 
+    public LocalDateTime getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(LocalDateTime endTime) {
+        this.endTime = endTime;
+    }
+
     public Integer getDurationMinutes() {
         return durationMinutes;
     }
@@ -146,6 +187,14 @@ public class Exam {
 
     public void setCreationMode(String creationMode) {
         this.creationMode = creationMode;
+    }
+
+    public Boolean getIsActive() {
+        return isActive;
+    }
+
+    public void setIsActive(Boolean isActive) {
+        this.isActive = isActive;
     }
 
     public ExamStatus getStatus() {

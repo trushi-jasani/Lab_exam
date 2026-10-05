@@ -41,6 +41,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final String jwt = authHeader.substring(7);
 
         if (jwtService.isValid(jwt)) {
+            String clientIp = extractClientIp(request);
+            String tokenIp = jwtService.extractIp(jwt);
+
+            // IP Binding Validation: If IP claim is present, ensure client IP matches token IP
+            if (tokenIp != null && !tokenIp.isBlank() && clientIp != null && !clientIp.isBlank()) {
+                if (!isIpMatch(tokenIp, clientIp)) {
+                    SecurityContextHolder.clearContext();
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"error\": \"Unauthorized: Client IP address changed during session.\"}");
+                    return;
+                }
+            }
+
             String email = jwtService.extractEmail(jwt);
             String role = jwtService.extractRole(jwt);
             Long userId = jwtService.extractUserId(jwt);
@@ -62,5 +76,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private String extractClientIp(HttpServletRequest request) {
+        if (request == null) return null;
+        String xForwardedFor = request.getHeader("X-Forwarded-For");
+        if (xForwardedFor != null && !xForwardedFor.isBlank()) {
+            return xForwardedFor.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
+    }
+
+    private boolean isIpMatch(String tokenIp, String clientIp) {
+        if (tokenIp.equalsIgnoreCase(clientIp)) return true;
+        // Normalize localhost representations (IPv4 vs IPv6)
+        boolean isTokenLocal = tokenIp.equals("127.0.0.1") || tokenIp.equals("0:0:0:0:0:0:0:1") || tokenIp.equalsIgnoreCase("localhost");
+        boolean isClientLocal = clientIp.equals("127.0.0.1") || clientIp.equals("0:0:0:0:0:0:0:1") || clientIp.equalsIgnoreCase("localhost");
+        return isTokenLocal && isClientLocal;
     }
 }

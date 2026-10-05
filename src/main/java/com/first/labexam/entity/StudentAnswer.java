@@ -26,14 +26,20 @@ public class StudentAnswer {
     @JoinColumn(name = "question_id")
     private ExamQuestion question;
 
-    @Column(name = "question_text", length = 1000)
+    @Column(name = "question_text", columnDefinition = "TEXT")
     private String questionText;
 
-    @Column(name = "submitted_answer", length = 1000)
+    @Column(name = "submitted_answer", columnDefinition = "TEXT")
     private String submittedAnswer;
 
-    @Column(name = "correct_answer", length = 1000)
+    @Column(name = "correct_answer", columnDefinition = "TEXT")
     private String correctAnswer;
+
+    @Column(name = "terminal_output", columnDefinition = "TEXT")
+    private String terminalOutput;
+
+    @Column(name = "language", length = 50)
+    private String language;
 
     @Column(name = "is_correct")
     private boolean isCorrect;
@@ -111,12 +117,28 @@ public class StudentAnswer {
         this.correctAnswer = correctAnswer;
     }
 
+    public String getTerminalOutput() {
+        return terminalOutput;
+    }
+
+    public void setTerminalOutput(String terminalOutput) {
+        this.terminalOutput = terminalOutput;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
+    }
+
     public boolean isCorrect() {
         return isCorrect;
     }
 
     public void setCorrect(boolean correct) {
-        isCorrect = correct;
+        this.isCorrect = correct;
     }
 
     public Double getMarksObtained() {
@@ -133,5 +155,21 @@ public class StudentAnswer {
 
     public void setTotalMarks(Integer totalMarks) {
         this.totalMarks = totalMarks;
+    }
+
+    public String getCodeAnswer() {
+        return submittedAnswer;
+    }
+
+    public void setCodeAnswer(String codeAnswer) {
+        this.submittedAnswer = codeAnswer;
+    }
+
+    public String getConsoleOutputSnapshot() {
+        return terminalOutput;
+    }
+
+    public void setConsoleOutputSnapshot(String consoleOutputSnapshot) {
+        this.terminalOutput = consoleOutputSnapshot;
     }
 }

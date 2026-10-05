@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
 import StudentAnswerPaperModal from "../../components/StudentAnswerPaperModal";
-import { publishExam } from "../../Service/examService";
+import { publishExam } from "../../services/examService";
 import "./ProfessorDashboard.css";
 
 function ProfessorDashboard() {

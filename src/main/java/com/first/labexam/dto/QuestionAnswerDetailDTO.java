@@ -11,11 +11,29 @@ public class QuestionAnswerDetailDTO {
     private Integer marks;
     private String submittedAnswer;
     private String correctAnswer;
+    private String terminalOutput;
+    private String language;
     private boolean isCorrect;
     private Double marksAwarded;
     private List<OptionRequest> options;
 
     public QuestionAnswerDetailDTO() {
+    }
+
+    public String getTerminalOutput() {
+        return terminalOutput;
+    }
+
+    public void setTerminalOutput(String terminalOutput) {
+        this.terminalOutput = terminalOutput;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
     }
 
     public Long getQuestionId() {

@@ -158,11 +158,37 @@ function StudentAnswerPaperModal({ professorId, examId, studentId, onClose }) {
                                             ) : (
                                                 <div className="paper-text-response">
                                                     <div className="resp-row">
-                                                        <strong>Student's Response:</strong>
-                                                        <p className="submitted-text-box">{q.submittedAnswer || "No Response"}</p>
+                                                        <div className="resp-header-flex">
+                                                            <strong>Student's Code / Query / Submission:</strong>
+                                                            {q.language && <span className="paper-lang-badge">{q.language.toUpperCase()}</span>}
+                                                        </div>
+                                                        <pre className="submitted-code-block">{q.submittedAnswer || "No Response"}</pre>
                                                     </div>
+
+                                                    {q.terminalOutput && (
+                                                        <div className="resp-row">
+                                                            <strong>Captured Terminal Output (stdout snapshot):</strong>
+                                                            <pre className="terminal-snapshot-block">{q.terminalOutput}</pre>
+                                                        </div>
+                                                    )}
+
+                                                    {/* If HTML submission, show interactive web preview */}
+                                                    {(q.language === "html" || (q.submittedAnswer && (q.submittedAnswer.includes("<!DOCTYPE html") || q.submittedAnswer.includes("<html")))) && (
+                                                        <div className="resp-row web-preview-row">
+                                                            <strong>Rendered Web Page Preview:</strong>
+                                                            <div className="paper-iframe-wrapper">
+                                                                <iframe
+                                                                    srcDoc={q.submittedAnswer}
+                                                                    title={`Student Preview Q${idx + 1}`}
+                                                                    sandbox="allow-scripts"
+                                                                    className="paper-preview-iframe"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    )}
+
                                                     <div className="resp-row">
-                                                        <strong>Expected / Correct Answer:</strong>
+                                                        <strong>Expected / Model Solution:</strong>
                                                         <p className="correct-text-box">{q.correctAnswer || "N/A"}</p>
                                                     </div>
                                                 </div>

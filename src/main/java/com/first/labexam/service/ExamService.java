@@ -111,13 +111,24 @@ public class ExamService {
                 ExamQuestion question = new ExamQuestion();
 
                 question.setQuestionText(questionRequest.getQuestionText());
-                question.setQuestionType(questionRequest.getType());
+                
+                String rawType = questionRequest.getType();
+                if (rawType == null || rawType.trim().isEmpty() || rawType.equalsIgnoreCase("CODE")) {
+                    rawType = "CODING";
+                }
+                boolean hasOptions = questionRequest.getOptions() != null && questionRequest.getOptions().stream()
+                        .anyMatch(opt -> opt.getText() != null && !opt.getText().trim().isEmpty());
+                if (!hasOptions && !"SHORT".equalsIgnoreCase(rawType) && !"DESCRIPTIVE".equalsIgnoreCase(rawType)) {
+                    rawType = "CODING";
+                }
+                
+                question.setQuestionType(rawType);
                 question.setMarks(questionRequest.getMarks());
                 question.setCorrectAnswer(questionRequest.getCorrectAnswer());
                 question.setQuestionOrder(order++);
                 question.setExam(exam);
 
-                if (questionRequest.getOptions() != null) {
+                if (questionRequest.getOptions() != null && hasOptions) {
 
                     for (OptionRequest optionRequest : questionRequest.getOptions()) {
 
@@ -129,6 +140,18 @@ public class ExamService {
                         option.setQuestion(question);
 
                         question.getOptions().add(option);
+                    }
+                }
+
+                if (questionRequest.getTestCases() != null) {
+                    for (com.first.labexam.dto.TestCaseDTO tcDto : questionRequest.getTestCases()) {
+                        com.first.labexam.entity.TestCase tc = new com.first.labexam.entity.TestCase();
+                        tc.setInput(tcDto.getInput());
+                        tc.setExpectedOutput(tcDto.getExpectedOutput());
+                        tc.setIsHidden(tcDto.getIsHidden());
+                        tc.setWeightage(tcDto.getWeightage());
+                        tc.setQuestion(question);
+                        question.getTestCases().add(tc);
                     }
                 }
 
@@ -261,6 +284,48 @@ public class ExamService {
         return false;
     }
 
+    public ExamResponse accessExam(Long id) {
+        Exam exam = examRepository.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Exam not found with id: " + id));
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDate today = now.toLocalDate();
+        LocalTime currentTime = now.toLocalTime();
+
+        if (exam.getExamDate() != null) {
+            if (exam.getExamDate().isAfter(today)) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.FORBIDDEN, "Exam has not started yet");
+            }
+            if (exam.getExamDate().isBefore(today)) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.FORBIDDEN, "Exam window expired");
+            }
+            if (exam.getStartTime() != null && currentTime.isBefore(exam.getStartTime())) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.FORBIDDEN, "Exam has not started yet");
+            }
+            if (exam.getStartTime() != null) {
+                int duration = exam.getDurationMinutes() != null ? exam.getDurationMinutes() : 60;
+                LocalTime endTime = exam.getStartTime().plusMinutes(duration);
+                if (!endTime.isBefore(exam.getStartTime()) && currentTime.isAfter(endTime)) {
+                    throw new org.springframework.web.server.ResponseStatusException(
+                            org.springframework.http.HttpStatus.FORBIDDEN, "Exam window expired");
+                }
+            }
+        }
+
+        return toExamResponse(exam);
+    }
+
+    public List<ExamSummaryResponse> getAllAvailableExams() {
+        return examRepository.findAll().stream()
+                .filter(e -> e.getStatus() == ExamStatus.PUBLISHED)
+                .map(this::toSummary)
+                .collect(Collectors.toList());
+    }
+
     public List<ExamSummaryResponse> listForProfessor(Long professorId, String filter) {
         LocalDateTime now = LocalDateTime.now();
         String normalizedFilter = filter == null ? "ALL" : filter.toUpperCase();
@@ -380,13 +445,25 @@ public class ExamService {
                 QuestionRequest questionResponse = new QuestionRequest();
 
                 questionResponse.setQuestionText(question.getQuestionText());
-                questionResponse.setType(question.getQuestionType());
+                
+                String qType = question.getQuestionType();
+                if (qType == null || qType.trim().isEmpty() || qType.equalsIgnoreCase("CODE")) {
+                    qType = "CODING";
+                }
+                boolean hasOpts = question.getOptions() != null && !question.getOptions().isEmpty() &&
+                        question.getOptions().stream().anyMatch(opt -> opt.getOptionText() != null && !opt.getOptionText().trim().isEmpty());
+                if (!hasOpts && !"SHORT".equalsIgnoreCase(qType) && !"DESCRIPTIVE".equalsIgnoreCase(qType)) {
+                    qType = "CODING";
+                }
+
+                questionResponse.setType(qType);
+                questionResponse.setQuestionType(qType);
                 questionResponse.setMarks(question.getMarks());
                 questionResponse.setCorrectAnswer(question.getCorrectAnswer());
 
                 List<OptionRequest> options = new ArrayList<>();
 
-                if (question.getOptions() != null) {
+                if (question.getOptions() != null && hasOpts) {
 
                     for (QuestionOption option : question.getOptions()) {
 
@@ -401,6 +478,20 @@ public class ExamService {
                 }
 
                 questionResponse.setOptions(options);
+
+                List<com.first.labexam.dto.TestCaseDTO> testCaseDTOs = new ArrayList<>();
+                if (question.getTestCases() != null) {
+                    for (com.first.labexam.entity.TestCase tc : question.getTestCases()) {
+                        com.first.labexam.dto.TestCaseDTO tcDto = new com.first.labexam.dto.TestCaseDTO();
+                        tcDto.setId(tc.getId());
+                        tcDto.setInput(tc.getInput());
+                        tcDto.setExpectedOutput(tc.getExpectedOutput());
+                        tcDto.setIsHidden(tc.getIsHidden());
+                        tcDto.setWeightage(tc.getWeightage());
+                        testCaseDTOs.add(tcDto);
+                    }
+                }
+                questionResponse.setTestCases(testCaseDTOs);
 
                 questions.add(questionResponse);
             }

@@ -22,6 +22,8 @@ public class ExamQuestion {
 
     private String questionType;
 
+    private String language;
+
     private Integer marks;
 
     private Integer questionOrder;
@@ -35,6 +37,13 @@ public class ExamQuestion {
             orphanRemoval = true
     )
     private List<QuestionOption> options = new ArrayList<>();
+
+    @OneToMany(
+            mappedBy = "question",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<TestCase> testCases = new ArrayList<>();
 
 
     public ExamQuestion() {
@@ -76,6 +85,14 @@ public class ExamQuestion {
         this.questionType = questionType;
     }
 
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
+    }
+
 
     public Integer getMarks() {
         return marks;
@@ -110,5 +127,13 @@ public class ExamQuestion {
 
     public void setOptions(List<QuestionOption> options) {
         this.options = options;
+    }
+
+    public List<TestCase> getTestCases() {
+        return testCases;
+    }
+
+    public void setTestCases(List<TestCase> testCases) {
+        this.testCases = testCases;
     }
 }

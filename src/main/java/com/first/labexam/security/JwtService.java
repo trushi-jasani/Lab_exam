@@ -26,19 +26,28 @@ public class JwtService {
         );
     }
 
-    public String generateToken(Long userId, String email, String role) {
-        return Jwts.builder()
+    public String generateToken(Long userId, String email, String role, String ipAddress) {
+        var builder = Jwts.builder()
                 .subject(email)
                 .claim("userId", userId)
-                .claim("role", role)
-                .issuedAt(new Date())
+                .claim("role", role);
+
+        if (ipAddress != null && !ipAddress.trim().isEmpty()) {
+            builder.claim("ip", ipAddress.trim());
+        }
+
+        return builder.issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + EXPIRATION))
                 .signWith(getKey())
                 .compact();
     }
 
+    public String generateToken(Long userId, String email, String role) {
+        return generateToken(userId, email, role, null);
+    }
+
     public String generateToken(String email, String role) {
-        return generateToken(null, email, role);
+        return generateToken(null, email, role, null);
     }
 
     public String extractEmail(String token) {
@@ -57,6 +66,11 @@ public class JwtService {
     public String extractRole(String token) {
         return getClaims(token)
                 .get("role", String.class);
+    }
+
+    public String extractIp(String token) {
+        Object ipClaim = getClaims(token).get("ip");
+        return ipClaim instanceof String ? (String) ipClaim : null;
     }
 
     public boolean isValid(String token) {

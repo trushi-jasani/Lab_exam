@@ -222,11 +222,15 @@ public class ProfessorService {
                     StudentAnswer sa = saOpt.get();
                     detail.setSubmittedAnswer(sa.getSubmittedAnswer());
                     detail.setCorrectAnswer(sa.getCorrectAnswer());
+                    detail.setTerminalOutput(sa.getTerminalOutput());
+                    detail.setLanguage(sa.getLanguage());
                     detail.setCorrect(sa.isCorrect());
                     detail.setMarksAwarded(sa.getMarksObtained());
                 } else {
                     detail.setSubmittedAnswer("No Answer Submitted");
                     detail.setCorrectAnswer(q.getCorrectAnswer() != null ? q.getCorrectAnswer() : "N/A");
+                    detail.setTerminalOutput(null);
+                    detail.setLanguage(null);
                     detail.setCorrect(false);
                     detail.setMarksAwarded(0.0);
                 }

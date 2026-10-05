@@ -11,20 +11,28 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
-    private String name;
+    @Column(name = "full_name", nullable = false)
+    private String fullName;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
+    private String name; // Alias for fullName
+
+    @Column(unique = true)
     private String email;
 
-    @Column(nullable = false)
-    private String password;
+    @Column(name = "password_hash")
+    private String passwordHash;
+
+    private String password; // Alias for passwordHash
+
+    @Column(name = "roll_number", unique = true)
+    private String rollNumber;
 
     @Column(name = "enrollment_number", unique = true)
-    private String enrollmentNumber;
+    private String enrollmentNumber; // Alias for rollNumber
 
     @Column(nullable = false)
-    private String role;
+    private String role; // 'STUDENT', 'PROFESSOR'
 
     private String department;
 
@@ -35,7 +43,6 @@ public class User {
     @Column(name = "profile_image")
     private String profileImage;
 
-    @Column(nullable = false)
     private String status;
 
     @Column(name = "created_at")
@@ -44,15 +51,49 @@ public class User {
     public User() {
     }
 
+    public User(Long id, String fullName, String name, String email, String passwordHash, String password, String rollNumber, String enrollmentNumber, String role, String department, String batch, Integer semester, String profileImage, String status, LocalDateTime createdAt) {
+        this.id = id;
+        this.fullName = fullName;
+        this.name = name;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.password = password;
+        this.rollNumber = rollNumber;
+        this.enrollmentNumber = enrollmentNumber;
+        this.role = role;
+        this.department = department;
+        this.batch = batch;
+        this.semester = semester;
+        this.profileImage = profileImage;
+        this.status = status;
+        this.createdAt = createdAt;
+    }
+
     @PrePersist
     public void prePersist() {
-
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
-
         if (status == null) {
             status = "ACTIVE";
+        }
+        if (fullName == null && name != null) {
+            fullName = name;
+        }
+        if (name == null && fullName != null) {
+            name = fullName;
+        }
+        if (passwordHash == null && password != null) {
+            passwordHash = password;
+        }
+        if (password == null && passwordHash != null) {
+            password = passwordHash;
+        }
+        if (rollNumber == null && enrollmentNumber != null) {
+            rollNumber = enrollmentNumber;
+        }
+        if (enrollmentNumber == null && rollNumber != null) {
+            enrollmentNumber = rollNumber;
         }
     }
 
@@ -64,12 +105,26 @@ public class User {
         this.id = id;
     }
 
+    public String getFullName() {
+        return fullName != null ? fullName : name;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+        if (this.name == null) {
+            this.name = fullName;
+        }
+    }
+
     public String getName() {
-        return name;
+        return name != null ? name : fullName;
     }
 
     public void setName(String name) {
         this.name = name;
+        if (this.fullName == null) {
+            this.fullName = name;
+        }
     }
 
     public String getEmail() {
@@ -80,20 +135,48 @@ public class User {
         this.email = email;
     }
 
+    public String getPasswordHash() {
+        return passwordHash != null ? passwordHash : password;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+        if (this.password == null) {
+            this.password = passwordHash;
+        }
+    }
+
     public String getPassword() {
-        return password;
+        return password != null ? password : passwordHash;
     }
 
     public void setPassword(String password) {
         this.password = password;
+        if (this.passwordHash == null) {
+            this.passwordHash = password;
+        }
+    }
+
+    public String getRollNumber() {
+        return rollNumber != null ? rollNumber : enrollmentNumber;
+    }
+
+    public void setRollNumber(String rollNumber) {
+        this.rollNumber = rollNumber;
+        if (this.enrollmentNumber == null) {
+            this.enrollmentNumber = rollNumber;
+        }
     }
 
     public String getEnrollmentNumber() {
-        return enrollmentNumber;
+        return enrollmentNumber != null ? enrollmentNumber : rollNumber;
     }
 
     public void setEnrollmentNumber(String enrollmentNumber) {
         this.enrollmentNumber = enrollmentNumber;
+        if (this.rollNumber == null) {
+            this.rollNumber = enrollmentNumber;
+        }
     }
 
     public String getRole() {

@@ -26,6 +26,10 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
+        return login(request, null);
+    }
+
+    public LoginResponse login(LoginRequest request, String clientIp) {
 
         // Validate request
         if (request == null) {
@@ -65,11 +69,12 @@ public class AuthService {
             throw new RuntimeException("Invalid credentials");
         }
 
-        // Generate JWT token with userId, email and role
+        // Generate JWT token with userId, email, role, and client IP binding
         String token = jwtService.generateToken(
                 user.getId(),
                 user.getEmail(),
-                user.getRole()
+                user.getRole(),
+                clientIp
         );
 
         // Return login response with full user profile

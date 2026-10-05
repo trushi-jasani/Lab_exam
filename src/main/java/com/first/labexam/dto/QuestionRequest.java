@@ -8,11 +8,15 @@ public class QuestionRequest {
 
     private String type;
 
+    private String questionType;
+
     private Integer marks;
 
     private String correctAnswer;
 
     private List<OptionRequest> options;
+
+    private List<TestCaseDTO> testCases;
 
 
     public QuestionRequest() {
@@ -29,11 +33,32 @@ public class QuestionRequest {
 
 
     public String getType() {
-        return type;
+        if (type != null && !type.trim().isEmpty()) {
+            return type;
+        }
+        return questionType;
     }
 
     public void setType(String type) {
         this.type = type;
+        if (this.questionType == null) {
+            this.questionType = type;
+        }
+    }
+
+
+    public String getQuestionType() {
+        if (questionType != null && !questionType.trim().isEmpty()) {
+            return questionType;
+        }
+        return type;
+    }
+
+    public void setQuestionType(String questionType) {
+        this.questionType = questionType;
+        if (this.type == null) {
+            this.type = questionType;
+        }
     }
 
 
@@ -62,4 +87,12 @@ public class QuestionRequest {
     public void setOptions(List<OptionRequest> options) {
         this.options = options;
     }
-}
+
+    public List<TestCaseDTO> getTestCases() {
+        return testCases;
+    }
+
+    public void setTestCases(List<TestCaseDTO> testCases) {
+        this.testCases = testCases;
+    }
+}

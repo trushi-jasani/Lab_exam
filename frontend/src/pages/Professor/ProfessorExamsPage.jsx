@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
-import { publishExam } from "../../Service/examService";
+import { publishExam } from "../../services/examService";
 import {
     getExamCategory,
     formatExamDate,
     formatExamTime,
     getTimeStatusText
 } from "../../utils/examUtils";
+import ExamOverviewModal from "../../components/ExamOverviewModal";
 import "../ExamsPage.css";
 
 function ProfessorExamsPage({ defaultCategory = "UPCOMING" }) {
@@ -375,52 +376,11 @@ function ProfessorExamsPage({ defaultCategory = "UPCOMING" }) {
 
             {/* EXAM DETAILS MODAL */}
             {selectedExamDetails && (
-                <div className="modal-overlay" onClick={() => setSelectedExamDetails(null)}>
-                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h2>{selectedExamDetails.title}</h2>
-                            <button className="modal-close-btn" onClick={() => setSelectedExamDetails(null)}>×</button>
-                        </div>
-                        <div className="modal-body">
-                            <div className="details-grid">
-                                <div><strong>Subject:</strong> {selectedExamDetails.subject}</div>
-                                <div><strong>Batch:</strong> {selectedExamDetails.batch}</div>
-                                <div><strong>Semester:</strong> {selectedExamDetails.semester || 1}</div>
-                                <div><strong>Exam Date:</strong> {formatExamDate(selectedExamDetails.examDate)}</div>
-                                <div><strong>Start Time:</strong> {formatExamTime(selectedExamDetails.startTime)}</div>
-                                <div><strong>Duration:</strong> {selectedExamDetails.durationMinutes} Minutes</div>
-                                <div><strong>Total Marks:</strong> {selectedExamDetails.totalMarks}</div>
-                                <div><strong>Status:</strong> <span className="status-tag status-published">{selectedExamDetails.status}</span></div>
-                                <div><strong>Questions Count:</strong> {selectedExamDetails.questionCount || (selectedExamDetails.questions ? selectedExamDetails.questions.length : 0)}</div>
-                                <div><strong>Students Appeared:</strong> {selectedExamDetails.studentsAppeared || 0}</div>
-                            </div>
-
-                            {selectedExamDetails.questions && selectedExamDetails.questions.length > 0 && (
-                                <div className="modal-questions-section">
-                                    <h3>Exam Questions Overview ({selectedExamDetails.questions.length} Questions)</h3>
-                                    {selectedExamDetails.questions.map((q, idx) => (
-                                        <div className="modal-question-item" key={idx}>
-                                            <h4>Q{idx + 1}. {q.questionText} ({q.marks} Marks)</h4>
-                                            <p className="q-type">Type: {q.type}</p>
-                                            {q.options && q.options.length > 0 && (
-                                                <ul className="q-options-list">
-                                                    {q.options.map((opt, oIdx) => (
-                                                        <li key={oIdx} className={opt.correct ? "correct-opt" : ""}>
-                                                            <strong>{opt.label}:</strong> {opt.text} {opt.correct ? "✓ (Correct)" : ""}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                        <div className="modal-footer">
-                            <button className="action-btn-secondary" onClick={() => setSelectedExamDetails(null)}>Close</button>
-                        </div>
-                    </div>
-                </div>
+                <ExamOverviewModal
+                    exam={selectedExamDetails}
+                    onClose={() => setSelectedExamDetails(null)}
+                    isStudent={false}
+                />
             )}
         </div>
     );

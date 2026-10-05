@@ -23,19 +23,23 @@ public class AIQuestionGenerationService {
     public AIQuestionGenerationService() {
         String apiKey = System.getenv("GEMINI_API_KEY");
 
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException(
-                    "GEMINI_API_KEY environment variable is not set"
-            );
+        if (apiKey != null && !apiKey.isBlank()) {
+            this.geminiClient = Client.builder()
+                    .apiKey(apiKey)
+                    .build();
+        } else {
+            this.geminiClient = null;
         }
-
-        this.geminiClient = Client.builder()
-                .apiKey(apiKey)
-                .build();
     }
 
     public AIGeneratedExamResponse generateQuestions(
             AIGenerateQuestionRequest request) {
+
+        if (this.geminiClient == null) {
+            throw new IllegalStateException(
+                    "GEMINI_API_KEY environment variable is not set. Please set the GEMINI_API_KEY environment variable to use AI Question Generation."
+            );
+        }
 
         validateRequest(request);
 
