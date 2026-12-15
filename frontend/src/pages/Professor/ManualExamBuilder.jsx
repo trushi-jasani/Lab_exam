@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import "./ManualExamBuilder.css";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
-import { saveDraft, publishExam } from "../../Service/examService";
+import { saveDraft, publishExam } from "../../services/examService";
 
 function ManualExamBuilder() {
 

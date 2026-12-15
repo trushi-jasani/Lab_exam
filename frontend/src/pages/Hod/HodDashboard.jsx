@@ -1,9 +1,10 @@
+import { apiFetch } from "../../api/client";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
 import StudentAnswerPaperModal from "../../components/StudentAnswerPaperModal";
-import { publishExam } from "../../Service/examService";
+import { publishExam } from "../../services/examService";
 import "../Professor/ProfessorDashboard.css";
 
 function HodDashboard() {
@@ -44,7 +45,7 @@ function HodDashboard() {
             const token = user.token || localStorage.getItem("token");
 
             // Fetch professor dashboard metrics
-            fetch(`http://localhost:8080/api/professor/dashboard/${id}`, {
+            apiFetch(`http://localhost:8080/api/professor/dashboard/${id}`, {
                 headers: {
                     "Content-Type": "application/json",
                     ...(token ? { Authorization: `Bearer ${token}` } : {})
@@ -56,25 +57,25 @@ function HodDashboard() {
 
             // Fetch submissions for HOD's exams
             setLoadingSubmissions(true);
-            fetch(`http://localhost:8080/api/professor/${id}/submissions`)
+            apiFetch(`http://localhost:8080/api/professor/${id}/submissions`)
                 .then(res => res.ok ? res.json() : [])
                 .then(subData => setSubmissions(subData || []))
                 .finally(() => setLoadingSubmissions(false));
 
             // Fetch HOD pending professor approval requests
-            fetch(`http://localhost:8080/api/hod/${id}/professors/pending`)
+            apiFetch(`http://localhost:8080/api/hod/${id}/professors/pending`)
                 .then(res => res.ok ? res.json() : [])
                 .then(pendingList => setPendingProfessorsCount(pendingList.length))
                 .catch(err => console.error("Pending prof error:", err));
 
             // Fetch department professors count
-            fetch(`http://localhost:8080/api/hod/${id}/professors`)
+            apiFetch(`http://localhost:8080/api/hod/${id}/professors`)
                 .then(res => res.ok ? res.json() : [])
                 .then(profList => setDeptProfessorsCount(profList.length))
                 .catch(err => console.error("Dept prof error:", err));
 
             // Fetch department students count
-            fetch(`http://localhost:8080/api/hod/${id}/students`)
+            apiFetch(`http://localhost:8080/api/hod/${id}/students`)
                 .then(res => res.ok ? res.json() : [])
                 .then(studentList => setDeptStudentsCount(studentList.length))
                 .catch(err => console.error("Dept student error:", err));

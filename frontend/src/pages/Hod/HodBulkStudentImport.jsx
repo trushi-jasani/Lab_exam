@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
@@ -52,7 +53,7 @@ function HodBulkStudentImport() {
         setError("");
 
         try {
-            const res = await fetch(`http://localhost:8080/api/hod/${id}/students/import/preview`, {
+            const res = await apiFetch(`http://localhost:8080/api/hod/${id}/students/import/preview`, {
                 method: "POST",
                 headers: token ? { Authorization: `Bearer ${token}` } : {},
                 body: formData
@@ -85,7 +86,7 @@ function HodBulkStudentImport() {
 
         setConfirming(true);
         try {
-            const res = await fetch(`http://localhost:8080/api/hod/${id}/students/import/confirm`, {
+            const res = await apiFetch(`http://localhost:8080/api/hod/${id}/students/import/confirm`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

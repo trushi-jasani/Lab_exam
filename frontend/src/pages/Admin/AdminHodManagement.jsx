@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import { useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
@@ -31,7 +32,7 @@ function AdminHodManagement() {
     const fetchHods = () => {
         const token = localStorage.getItem("token");
         setLoading(true);
-        fetch("http://localhost:8080/api/admin/hods", {
+        apiFetch("http://localhost:8080/api/admin/hods", {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
             .then(res => {
@@ -86,7 +87,7 @@ function AdminHodManagement() {
 
         try {
             const token = localStorage.getItem("token");
-            const res = await fetch("http://localhost:8080/api/admin/hods", {
+            const res = await apiFetch("http://localhost:8080/api/admin/hods", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -114,7 +115,7 @@ function AdminHodManagement() {
 
         try {
             const token = localStorage.getItem("token");
-            const res = await fetch(`http://localhost:8080/api/admin/hods/${editingHod.id}`, {
+            const res = await apiFetch(`http://localhost:8080/api/admin/hods/${editingHod.id}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -141,7 +142,7 @@ function AdminHodManagement() {
 
         try {
             const token = localStorage.getItem("token");
-            const res = await fetch(`http://localhost:8080/api/admin/hods/${hodId}`, {
+            const res = await apiFetch(`http://localhost:8080/api/admin/hods/${hodId}`, {
                 method: "DELETE",
                 headers: token ? { Authorization: `Bearer ${token}` } : {}
             });

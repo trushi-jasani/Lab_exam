@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import { useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
@@ -20,7 +21,7 @@ function HodDepartmentProfessors() {
         const token = user.token || localStorage.getItem("token");
 
         setLoading(true);
-        fetch(`http://localhost:8080/api/hod/${id}/professors`, {
+        apiFetch(`http://localhost:8080/api/hod/${id}/professors`, {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
             .then(res => {
@@ -43,7 +44,7 @@ function HodDepartmentProfessors() {
 
         try {
             const token = localStorage.getItem("token");
-            const res = await fetch(`http://localhost:8080/api/hod/${hodId}/professors/${profId}`, {
+            const res = await apiFetch(`http://localhost:8080/api/hod/${hodId}/professors/${profId}`, {
                 method: "DELETE",
                 headers: token ? { Authorization: `Bearer ${token}` } : {}
             });

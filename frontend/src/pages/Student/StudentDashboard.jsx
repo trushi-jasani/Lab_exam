@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
@@ -43,7 +44,7 @@ function StudentDashboard() {
     const fetchDashboard = () => {
         if (!studentId) return;
 
-        fetch(`http://localhost:8080/api/student/dashboard/${studentId}`)
+        apiFetch(`http://localhost:8080/api/student/dashboard/${studentId}`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error(`Failed to load dashboard (${response.status})`);
@@ -66,7 +67,7 @@ function StudentDashboard() {
 
     const handleViewExamDetails = (examId) => {
         setLoadingDetails(true);
-        fetch(`http://localhost:8080/api/student/exams/${examId}`)
+        apiFetch(`http://localhost:8080/api/student/exams/${examId}`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Failed to fetch exam details");

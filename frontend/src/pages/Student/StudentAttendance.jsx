@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
-import { getStudentAttendance } from "../../Service/attendanceService";
+import { getStudentAttendance } from "../../services/attendanceService";
 import "./StudentDashboard.css";
 import "../AttendancePages.css";
 

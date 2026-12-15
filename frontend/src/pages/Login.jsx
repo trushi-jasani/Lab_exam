@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DduLogo from "../components/DduLogo";
@@ -20,8 +21,7 @@ function Login() {
 
         try {
 
-            const response = await fetch(
-                "http://localhost:8080/api/auth/login",
+            const response = await apiFetch("http://localhost:8080/api/auth/login",
                 {
                     method: "POST",
 

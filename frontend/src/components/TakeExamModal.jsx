@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 
 import { useState, useEffect, useRef } from "react";
 import "./TakeExamModal.css";
@@ -47,7 +48,7 @@ function TakeExamModal({ examId, studentId, onClose, onExamCompleted }) {
         }
 
         setLoading(true);
-        fetch(`http://localhost:8080/api/student/exams/${examId}/start?studentId=${activeStudentId}`, {
+        apiFetch(`http://localhost:8080/api/student/exams/${examId}/start?studentId=${activeStudentId}`, {
             method: "POST"
         })
             .then(async (res) => {
@@ -156,7 +157,7 @@ function TakeExamModal({ examId, studentId, onClose, onExamCompleted }) {
             answers: userAnswers
         };
 
-        fetch(`http://localhost:8080/api/student/exams/${examId}/submit`, {
+        apiFetch(`http://localhost:8080/api/student/exams/${examId}/submit`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)

@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import { useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
@@ -13,7 +14,7 @@ function AdminStudentView() {
     const fetchStudents = () => {
         const token = localStorage.getItem("token");
         setLoading(true);
-        fetch("http://localhost:8080/api/admin/students", {
+        apiFetch("http://localhost:8080/api/admin/students", {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
             .then((res) => {
@@ -36,7 +37,7 @@ function AdminStudentView() {
 
         try {
             const token = localStorage.getItem("token");
-            const res = await fetch(`http://localhost:8080/api/admin/students/${studentId}`, {
+            const res = await apiFetch(`http://localhost:8080/api/admin/students/${studentId}`, {
                 method: "DELETE",
                 headers: token ? { Authorization: `Bearer ${token}` } : {}
             });

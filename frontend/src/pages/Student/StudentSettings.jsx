@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
@@ -42,7 +43,7 @@ function StudentSettings() {
             return;
         }
 
-        fetch(`http://localhost:8080/api/student/profile/${studentId}`, {
+        apiFetch(`http://localhost:8080/api/student/profile/${studentId}`, {
             headers: {
                 "Content-Type": "application/json",
                 ...(token ? { Authorization: `Bearer ${token}` } : {})
@@ -103,7 +104,7 @@ function StudentSettings() {
                 throw new Error("Student ID is missing");
             }
 
-            const response = await fetch(`http://localhost:8080/api/student/profile/${studentId}`, {
+            const response = await apiFetch(`http://localhost:8080/api/student/profile/${studentId}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -214,7 +215,7 @@ function StudentSettings() {
         setIsChangingPassword(true);
 
         try {
-            const response = await fetch(`http://localhost:8080/api/student/change-password/${studentId}`, {
+            const response = await apiFetch(`http://localhost:8080/api/student/change-password/${studentId}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",

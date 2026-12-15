@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useState, useEffect } from "react";
 import "./StudentAnswerPaperModal.css";
 
@@ -10,7 +11,7 @@ function StudentAnswerPaperModal({ professorId, examId, studentId, onClose }) {
         if (!professorId || !examId || !studentId) return;
 
         setLoading(true);
-        fetch(`http://localhost:8080/api/professor/${professorId}/exams/${examId}/student/${studentId}/paper`)
+        apiFetch(`http://localhost:8080/api/professor/${professorId}/exams/${examId}/student/${studentId}/paper`)
             .then((res) => {
                 if (!res.ok) throw new Error("Failed to load student answer paper.");
                 return res.json();

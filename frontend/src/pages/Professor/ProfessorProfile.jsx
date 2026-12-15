@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
@@ -34,7 +35,7 @@ function ProfessorProfile() {
             return;
         }
 
-        fetch(`http://localhost:8080/api/professor/profile/${professorId}`, {
+        apiFetch(`http://localhost:8080/api/professor/profile/${professorId}`, {
             headers: {
                 "Content-Type": "application/json",
                 ...(token ? { Authorization: `Bearer ${token}` } : {})

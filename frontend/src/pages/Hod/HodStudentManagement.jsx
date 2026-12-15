@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
@@ -38,7 +39,7 @@ function HodStudentManagement() {
         const token = user.token || localStorage.getItem("token");
 
         setLoading(true);
-        fetch(`http://localhost:8080/api/hod/${id}/students`, {
+        apiFetch(`http://localhost:8080/api/hod/${id}/students`, {
             headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
             .then((res) => {
@@ -98,7 +99,7 @@ function HodStudentManagement() {
 
         try {
             const token = localStorage.getItem("token");
-            const res = await fetch(`http://localhost:8080/api/hod/${hodId}/students`, {
+            const res = await apiFetch(`http://localhost:8080/api/hod/${hodId}/students`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -132,7 +133,7 @@ function HodStudentManagement() {
 
         try {
             const token = localStorage.getItem("token");
-            const res = await fetch(`http://localhost:8080/api/hod/${hodId}/students/${editingStudent.id}`, {
+            const res = await apiFetch(`http://localhost:8080/api/hod/${hodId}/students/${editingStudent.id}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -166,7 +167,7 @@ function HodStudentManagement() {
 
         try {
             const token = localStorage.getItem("token");
-            const res = await fetch(`http://localhost:8080/api/hod/${hodId}/students/${studentId}`, {
+            const res = await apiFetch(`http://localhost:8080/api/hod/${hodId}/students/${studentId}`, {
                 method: "DELETE",
                 headers: token ? { Authorization: `Bearer ${token}` } : {}
             });
