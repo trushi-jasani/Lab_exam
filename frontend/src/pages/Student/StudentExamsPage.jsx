@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
@@ -58,7 +59,7 @@ function StudentExamsPage({ defaultCategory = "UPCOMING" }) {
             setStudentData(user);
             setLoading(true);
 
-            fetch(`http://localhost:8080/api/student/${studentId}/exams?status=ALL`)
+            apiFetch(`http://localhost:8080/api/student/${studentId}/exams?status=ALL`)
                 .then((res) => {
                     if (!res.ok) throw new Error("Failed to fetch student exams");
                     return res.json();
@@ -84,7 +85,7 @@ function StudentExamsPage({ defaultCategory = "UPCOMING" }) {
     }, []);
 
     const handleViewExamDetails = (examId) => {
-        fetch(`http://localhost:8080/api/student/exams/${examId}`)
+        apiFetch(`http://localhost:8080/api/student/exams/${examId}`)
             .then((res) => res.json())
             .then((data) => {
                 setSelectedExamDetails(data);

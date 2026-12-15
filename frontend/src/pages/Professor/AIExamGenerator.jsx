@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./AIExamGenerator.css";
@@ -124,8 +125,7 @@ function AIExamGenerator() {
         try {
             const token = localStorage.getItem("token");
 
-            const response = await fetch(
-                "http://localhost:8080/api/professor/ai/generate",
+            const response = await apiFetch("http://localhost:8080/api/professor/ai/generate",
                 {
                     method: "POST",
                     headers: {

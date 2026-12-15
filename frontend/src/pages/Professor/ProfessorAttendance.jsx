@@ -6,7 +6,7 @@ import {
     getExamAttendanceRoster,
     getProfessorAttendanceExams,
     saveExamAttendance
-} from "../../Service/attendanceService";
+} from "../../services/attendanceService";
 import "./ProfessorDashboard.css";
 import "../AttendancePages.css";
 

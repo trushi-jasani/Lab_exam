@@ -1,9 +1,10 @@
+import { apiFetch } from "../../api/client";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
 import StudentAnswerPaperModal from "../../components/StudentAnswerPaperModal";
-import { publishExam } from "../../Service/examService";
+import { publishExam } from "../../services/examService";
 import "./ProfessorDashboard.css";
 
 function ProfessorDashboard() {
@@ -43,7 +44,7 @@ function ProfessorDashboard() {
 
             setProfessorId(id);
 
-            fetch(`http://localhost:8080/api/professor/dashboard/${id}`, {
+            apiFetch(`http://localhost:8080/api/professor/dashboard/${id}`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
@@ -66,7 +67,7 @@ function ProfessorDashboard() {
 
             // Fetch submissions for this professor's exams
             setLoadingSubmissions(true);
-            fetch(`http://localhost:8080/api/professor/${id}/submissions`)
+            apiFetch(`http://localhost:8080/api/professor/${id}/submissions`)
                 .then((res) => {
                     if (!res.ok) throw new Error("Failed to load student submissions");
                     return res.json();

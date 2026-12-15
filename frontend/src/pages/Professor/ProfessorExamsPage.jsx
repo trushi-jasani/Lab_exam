@@ -1,8 +1,9 @@
+import { apiFetch } from "../../api/client";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Navbar from "../../components/Navbar";
-import { publishExam } from "../../Service/examService";
+import { publishExam } from "../../services/examService";
 import {
     getExamCategory,
     formatExamDate,
@@ -60,7 +61,7 @@ function ProfessorExamsPage({ defaultCategory = "UPCOMING" }) {
             setLoading(true);
 
             // Fetch all exams for professor to categorize dynamically
-            fetch(`http://localhost:8080/api/professor/${professorId}/exams?status=ALL`, {
+            apiFetch(`http://localhost:8080/api/professor/${professorId}/exams?status=ALL`, {
                 headers: {
                     "Content-Type": "application/json",
                     ...(user.token ? { Authorization: `Bearer ${user.token}` } : {})
@@ -108,7 +109,7 @@ function ProfessorExamsPage({ defaultCategory = "UPCOMING" }) {
     };
 
     const handleViewExamDetails = (examId) => {
-        fetch(`http://localhost:8080/api/student/exams/${examId}`)
+        apiFetch(`http://localhost:8080/api/student/exams/${examId}`)
             .then((res) => res.json())
             .then((data) => {
                 setSelectedExamDetails(data);

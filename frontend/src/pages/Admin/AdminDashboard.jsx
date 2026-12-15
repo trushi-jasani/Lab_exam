@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api/client";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
@@ -16,9 +17,9 @@ function AdminDashboard() {
         const token = localStorage.getItem("token");
 
         Promise.all([
-            fetch("http://localhost:8080/api/admin/hods", { headers: token ? { Authorization: `Bearer ${token}` } : {} }),
-            fetch("http://localhost:8080/api/admin/professors", { headers: token ? { Authorization: `Bearer ${token}` } : {} }),
-            fetch("http://localhost:8080/api/admin/students", { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+            apiFetch("http://localhost:8080/api/admin/hods", { headers: token ? { Authorization: `Bearer ${token}` } : {} }),
+            apiFetch("http://localhost:8080/api/admin/professors", { headers: token ? { Authorization: `Bearer ${token}` } : {} }),
+            apiFetch("http://localhost:8080/api/admin/students", { headers: token ? { Authorization: `Bearer ${token}` } : {} })
         ])
             .then(async ([hodRes, profRes, studRes]) => {
                 if (!hodRes.ok || !profRes.ok || !studRes.ok) {
